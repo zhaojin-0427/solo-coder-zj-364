@@ -1,0 +1,41 @@
+{
+  "success_checks": [
+    "empty state renders and batch delete is disabled at zero selection",
+    "multi-image upload works and duplicate upload names are auto-disambiguated",
+    "single image preview opens and zoom control changes zoom level",
+    "custom category can be added and browsed",
+    "renaming to an existing file name is blocked with an inline error",
+    "image index and category list are saved in localStorage"
+  ],
+  "failures": [
+    "after reloading while browsing category 作品, active category resets to 全部 instead of restoring the last browsing category",
+    "custom category 作品 has no visible delete-category entry, so the required delete-category confirmation and image disposition flow cannot be reached"
+  ],
+  "uploaded_names": [
+    "sample.png",
+    "sample_1.png"
+  ],
+  "selection_after_user_click": {
+    "selected_count": "1",
+    "checkbox_checked": true,
+    "delete_button_disabled": false
+  },
+  "active_after_reload": "全部 2",
+  "category_controls": {
+    "tabs": [
+      "全部 2",
+      "未分类 2",
+      "作品 0"
+    ],
+    "add": "+ 添加分类",
+    "delete_controls": []
+  },
+  "localStorage": {
+    "image_count": 2,
+    "categories": [
+      "未分类",
+      "作品"
+    ],
+    "stored_current_category": null
+  }
+}
