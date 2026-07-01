@@ -159,6 +159,7 @@
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
         .category-tab {
@@ -169,6 +170,9 @@
             font-size: 14px;
             transition: all 0.3s ease;
             position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .category-tab:hover {
@@ -184,12 +188,21 @@
             background: rgba(0, 0, 0, 0.2);
             padding: 2px 8px;
             border-radius: 10px;
-            margin-left: 8px;
             font-size: 12px;
         }
 
         .category-tab.active .count {
             background: rgba(255, 255, 255, 0.3);
+        }
+
+        .category-tab .delete-cat {
+            display: none;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .category-tab:hover .delete-cat {
+            display: inline;
         }
 
         .category-add {
@@ -205,6 +218,58 @@
         .category-add:hover {
             border-color: #667eea;
             color: #667eea;
+        }
+
+        .filter-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 8px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-group .btn {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .sort-select {
+            min-width: 160px;
+        }
+
+        .search-input {
+            min-width: 200px;
         }
 
         .images-grid {
@@ -311,6 +376,12 @@
             padding: 2px 8px;
             border-radius: 10px;
             display: inline-block;
+        }
+
+        .image-meta {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 5px;
         }
 
         .image-actions {
@@ -468,6 +539,16 @@
             border-radius: 8px;
             color: #d97706;
             font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .modal-body .info {
+            background: #dbeafe;
+            padding: 12px;
+            border-radius: 8px;
+            color: #1d4ed8;
+            font-size: 14px;
+            margin-bottom: 15px;
         }
 
         .form-group {
@@ -595,6 +676,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 15px;
+            flex-wrap: wrap;
         }
 
         .selected-text {
@@ -653,6 +735,39 @@
             color: #6b7280;
         }
 
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #374151;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 3000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success {
+            background: #10b981;
+        }
+
+        .toast.error {
+            background: #ef4444;
+        }
+
+        .toast.warning {
+            background: #f59e0b;
+        }
+
         @media (max-width: 768px) {
             .container {
                 padding: 10px;
@@ -664,6 +779,16 @@
 
             header h1 {
                 font-size: 20px;
+            }
+
+            .filter-panel {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
             }
 
             .images-grid {
@@ -696,6 +821,15 @@
             .image-thumbnail {
                 height: 100px;
             }
+
+            .selected-info {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .selected-actions {
+                flex-wrap: wrap;
+            }
         }
     </style>
 </head>
@@ -714,7 +848,7 @@
                     🧹 清空全部
                 </button>
                 <button class="btn btn-secondary" id="btn-export-data">
-                    💾 导出数据
+                    💾 导出全部数据
                 </button>
             </div>
         </header>
@@ -737,6 +871,34 @@
                 <div class="category-add" id="btn-add-category">
                     + 添加分类
                 </div>
+            </div>
+        </div>
+
+        <div class="filter-panel">
+            <div class="filter-group">
+                <label>🔍 搜索:</label>
+                <input type="text" id="search-input" class="search-input" placeholder="按文件名搜索..." value="">
+            </div>
+            <div class="filter-group">
+                <label>📂 分类:</label>
+                <select id="filter-category">
+                    <option value="all">全部分类</option>
+                    <option value="未分类">未分类</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>⏰ 排序:</label>
+                <select id="sort-select" class="sort-select">
+                    <option value="newest">上传时间 (新→旧)</option>
+                    <option value="oldest">上传时间 (旧→新)</option>
+                    <option value="name_asc">文件名 (A→Z)</option>
+                    <option value="name_desc">文件名 (Z→A)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <button class="btn btn-secondary" id="btn-select-all">全选</button>
+                <button class="btn btn-secondary" id="btn-clear-filter">清除筛选</button>
+                <button class="btn btn-primary" id="btn-export-filtered">导出清单</button>
             </div>
         </div>
 
@@ -771,6 +933,31 @@
             <div class="modal-footer">
                 <button class="btn btn-secondary" id="cancel-delete">取消</button>
                 <button class="btn btn-danger" id="confirm-delete">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-delete-category">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">删除分类</div>
+                <button class="modal-close" id="close-delete-category-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除分类 <strong id="delete-category-name">-</strong> 吗？</p>
+                <div class="info" id="delete-category-count">-</div>
+                <div class="warning">⚠️ 请选择该分类下图片的处理方式：</div>
+                <div class="form-group">
+                    <label>图片处理方式</label>
+                    <select id="delete-category-action">
+                        <option value="move">移到「未分类」</option>
+                        <option value="delete">一并删除</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-delete-category">取消</button>
+                <button class="btn btn-danger" id="confirm-delete-category">确认删除</button>
             </div>
         </div>
     </div>
@@ -822,6 +1009,7 @@
                 <button class="modal-close" id="close-move-modal">×</button>
             </div>
             <div class="modal-body">
+                <p>将选中的 <strong id="move-count">0</strong> 张图片移动到：</p>
                 <div class="form-group">
                     <label for="move-select">选择目标分类</label>
                     <select id="move-select">
@@ -851,30 +1039,71 @@
         </div>
     </div>
 
+    <div class="toast" id="toast"></div>
+
     <script>
         const IMAGES_KEY = 'image_manager_images';
         const CATEGORIES_KEY = 'image_manager_categories';
+        const SETTINGS_KEY = 'image_manager_settings';
 
         let images = [];
         let categories = ['未分类'];
         let currentCategory = 'all';
         let selectedImages = new Set();
         let zoomLevel = 100;
+        
+        let filterKeyword = '';
+        let filterCategory = 'all';
+        let sortBy = 'newest';
+
+        function loadSettings() {
+            try {
+                const saved = localStorage.getItem(SETTINGS_KEY);
+                if (saved) {
+                    const settings = JSON.parse(saved);
+                    currentCategory = settings.currentCategory || 'all';
+                    filterKeyword = settings.filterKeyword || '';
+                    filterCategory = settings.filterCategory || 'all';
+                    sortBy = settings.sortBy || 'newest';
+                }
+            } catch (e) {
+                console.error('加载设置失败:', e);
+            }
+        }
+
+        function saveSettings() {
+            const settings = {
+                currentCategory,
+                filterKeyword,
+                filterCategory,
+                sortBy
+            };
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        }
 
         function loadData() {
             try {
                 const savedImages = localStorage.getItem(IMAGES_KEY);
                 if (savedImages) {
                     images = JSON.parse(savedImages);
+                    images = images.map(img => ({
+                        id: img.id || generateId(),
+                        name: img.name || 'unnamed.png',
+                        dataUrl: img.dataUrl || '',
+                        category: img.category || '未分类',
+                        uploadedAt: img.uploadedAt || Date.now()
+                    }));
                 }
                 const savedCategories = localStorage.getItem(CATEGORIES_KEY);
                 if (savedCategories) {
-                    categories = JSON.parse(savedCategories);
+                    const loadedCategories = JSON.parse(savedCategories);
+                    categories = ['未分类', ...loadedCategories.filter(c => c !== '未分类')];
                 }
             } catch (e) {
                 console.error('加载数据失败:', e);
                 images = [];
                 categories = ['未分类'];
+                showToast('数据加载失败，已重置为空状态', 'error');
             }
         }
 
@@ -908,45 +1137,114 @@
 
             categories.forEach(cat => {
                 if (cat !== '未分类') {
-                    const tab = createCategoryTab(cat, cat);
+                    const tab = createCategoryTab(cat, cat, true);
                     tabsContainer.appendChild(tab);
                 }
             });
 
             tabsContainer.appendChild(addBtn);
+            updateFilterCategorySelect();
         }
 
-        function createCategoryTab(category, label) {
+        function createCategoryTab(category, label, showDelete = false) {
             const tab = document.createElement('div');
             tab.className = `category-tab ${category === currentCategory ? 'active' : ''}`;
             tab.dataset.category = category;
-            tab.innerHTML = `${label} <span class="count">${getCategoryCount(category)}</span>`;
-            tab.addEventListener('click', () => {
+            
+            let deleteIcon = '';
+            if (showDelete) {
+                deleteIcon = '<span class="delete-cat" style="color: #ef4444;" title="删除分类">✕</span>';
+            }
+            
+            tab.innerHTML = `${label} <span class="count">${getCategoryCount(category)}</span>${deleteIcon}`;
+            
+            tab.addEventListener('click', (e) => {
+                if (e.target.classList.contains('delete-cat')) {
+                    e.stopPropagation();
+                    openDeleteCategoryModal(category);
+                    return;
+                }
                 currentCategory = category;
+                saveSettings();
                 updateCategoryTabs();
                 renderImages();
             });
+            
             return tab;
         }
 
-        function filterImages() {
-            if (currentCategory === 'all') return images;
-            if (currentCategory === '未分类') {
-                return images.filter(img => !img.category || img.category === '未分类');
+        function updateFilterCategorySelect() {
+            const select = document.getElementById('filter-category');
+            let html = '<option value="all">全部分类</option>';
+            categories.forEach(cat => {
+                html += `<option value="${cat}" ${filterCategory === cat ? 'selected' : ''}>${cat}</option>`;
+            });
+            select.innerHTML = html;
+        }
+
+        function applyFilters() {
+            let result = [...images];
+
+            if (currentCategory !== 'all') {
+                if (currentCategory === '未分类') {
+                    result = result.filter(img => !img.category || img.category === '未分类');
+                } else {
+                    result = result.filter(img => img.category === currentCategory);
+                }
             }
-            return images.filter(img => img.category === currentCategory);
+
+            if (filterKeyword.trim()) {
+                const keyword = filterKeyword.toLowerCase();
+                result = result.filter(img => img.name.toLowerCase().includes(keyword));
+            }
+
+            if (filterCategory !== 'all') {
+                if (filterCategory === '未分类') {
+                    result = result.filter(img => !img.category || img.category === '未分类');
+                } else {
+                    result = result.filter(img => img.category === filterCategory);
+                }
+            }
+
+            switch (sortBy) {
+                case 'newest':
+                    result.sort((a, b) => b.uploadedAt - a.uploadedAt);
+                    break;
+                case 'oldest':
+                    result.sort((a, b) => a.uploadedAt - b.uploadedAt);
+                    break;
+                case 'name_asc':
+                    result.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+                    break;
+                case 'name_desc':
+                    result.sort((a, b) => b.name.localeCompare(a.name, 'zh-CN'));
+                    break;
+            }
+
+            return result;
         }
 
         function renderImages() {
             const grid = document.getElementById('images-grid');
-            const filteredImages = filterImages();
+            const filteredImages = applyFilters();
 
             if (filteredImages.length === 0) {
+                let title = '暂无图片';
+                let desc = '拖拽图片到上方区域，或点击「选择图片」按钮开始上传';
+                
+                if (filterKeyword || filterCategory !== 'all' || sortBy !== 'newest') {
+                    title = '没有找到匹配的图片';
+                    desc = '尝试调整筛选条件或添加新图片';
+                } else if (currentCategory !== 'all') {
+                    title = '该分类暂无图片';
+                    desc = '尝试切换其他分类，或添加新图片到此分类';
+                }
+
                 grid.innerHTML = `
                     <div class="empty-state">
                         <div class="empty-icon">📭</div>
-                        <div class="empty-title">${currentCategory === 'all' ? '暂无图片' : '该分类暂无图片'}</div>
-                        <div class="empty-desc">${currentCategory === 'all' ? '拖拽图片到上方区域，或点击「选择图片」按钮开始上传' : '尝试切换其他分类，或添加新图片到此分类'}</div>
+                        <div class="empty-title">${title}</div>
+                        <div class="empty-desc">${desc}</div>
                         <button class="btn btn-primary" id="btn-upload-empty">选择图片</button>
                     </div>
                 `;
@@ -955,22 +1253,28 @@
                 return;
             }
 
-            grid.innerHTML = filteredImages.map(img => `
-                <div class="image-card" data-id="${img.id}">
-                    <input type="checkbox" class="image-checkbox" ${selectedImages.has(img.id) ? 'checked' : ''} data-id="${img.id}">
-                    <label for="checkbox-${img.id}" data-id="${img.id}"></label>
-                    <img src="${img.dataUrl}" alt="${img.name}" class="image-thumbnail" data-id="${img.id}">
-                    <div class="image-info">
-                        <div class="image-name" title="${img.name}">${img.name}</div>
-                        <div class="image-category">${img.category || '未分类'}</div>
+            grid.innerHTML = filteredImages.map(img => {
+                const date = new Date(img.uploadedAt);
+                const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                
+                return `
+                    <div class="image-card ${selectedImages.has(img.id) ? 'selected' : ''}" data-id="${img.id}">
+                        <input type="checkbox" class="image-checkbox" ${selectedImages.has(img.id) ? 'checked' : ''} data-id="${img.id}">
+                        <label for="checkbox-${img.id}" data-id="${img.id}"></label>
+                        <img src="${img.dataUrl}" alt="${img.name}" class="image-thumbnail" data-id="${img.id}">
+                        <div class="image-info">
+                            <div class="image-name" title="${img.name}">${img.name}</div>
+                            <div class="image-category">${img.category || '未分类'}</div>
+                            <div class="image-meta">${dateStr}</div>
+                        </div>
+                        <div class="image-actions">
+                            <button class="action-btn rename" title="重命名" data-id="${img.id}">✏️</button>
+                            <button class="action-btn move" title="移动到分类" data-id="${img.id}">📂</button>
+                            <button class="action-btn delete" title="删除" data-id="${img.id}">🗑️</button>
+                        </div>
                     </div>
-                    <div class="image-actions">
-                        <button class="action-btn rename" title="重命名" data-id="${img.id}">✏️</button>
-                        <button class="action-btn move" title="移动到分类" data-id="${img.id}">📂</button>
-                        <button class="action-btn delete" title="删除" data-id="${img.id}">🗑️</button>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
 
             document.getElementById('btn-clear-all').disabled = images.length === 0;
             attachImageEvents();
@@ -1036,7 +1340,10 @@
 
         function openPreview(id) {
             const img = images.find(i => i.id === id);
-            if (!img) return;
+            if (!img) {
+                showToast('图片不存在或已被删除', 'warning');
+                return;
+            }
 
             const modal = document.getElementById('modal-preview');
             const previewImg = document.getElementById('preview-image');
@@ -1061,12 +1368,61 @@
             confirmBtn.onclick = () => {
                 deleteImages(ids);
                 modal.classList.remove('show');
+                showToast(`已删除 ${ids.length} 张图片`, 'success');
+            };
+        }
+
+        function openDeleteCategoryModal(category) {
+            const modal = document.getElementById('modal-delete-category');
+            const nameEl = document.getElementById('delete-category-name');
+            const countEl = document.getElementById('delete-category-count');
+            const actionSelect = document.getElementById('delete-category-action');
+
+            const catCount = getCategoryCount(category);
+            nameEl.textContent = category;
+            countEl.textContent = `📊 该分类下有 ${catCount} 张图片`;
+            actionSelect.value = 'move';
+
+            modal.classList.add('show');
+
+            const confirmBtn = document.getElementById('confirm-delete-category');
+            confirmBtn.onclick = () => {
+                const action = actionSelect.value;
+                if (action === 'move') {
+                    images.forEach(img => {
+                        if (img.category === category) {
+                            img.category = '未分类';
+                        }
+                    });
+                    showToast(`已将 ${catCount} 张图片移到「未分类」`, 'success');
+                } else {
+                    images = images.filter(img => img.category !== category);
+                    selectedImages = new Set([...selectedImages].filter(id => 
+                        images.some(img => img.id === id)
+                    ));
+                    showToast(`已删除分类及 ${catCount} 张图片`, 'success');
+                }
+                
+                categories = categories.filter(c => c !== category);
+                if (currentCategory === category) {
+                    currentCategory = 'all';
+                }
+                
+                saveData();
+                saveSettings();
+                updateCategoryTabs();
+                renderImages();
+                updateSelectedUI();
+                modal.classList.remove('show');
             };
         }
 
         function openRenameModal(id) {
             const img = images.find(i => i.id === id);
-            if (!img) return;
+            if (!img) {
+                showToast('图片不存在或已被删除', 'warning');
+                return;
+            }
 
             const modal = document.getElementById('modal-rename');
             const input = document.getElementById('rename-input');
@@ -1096,13 +1452,16 @@
                 saveData();
                 renderImages();
                 modal.classList.remove('show');
+                showToast('重命名成功', 'success');
             };
         }
 
         function openMoveModal(ids) {
             const modal = document.getElementById('modal-move-category');
             const select = document.getElementById('move-select');
+            const countEl = document.getElementById('move-count');
 
+            countEl.textContent = ids.length;
             select.innerHTML = categories.map(cat => 
                 `<option value="${cat}">${cat}</option>`
             ).join('');
@@ -1121,6 +1480,7 @@
                 updateCategoryTabs();
                 renderImages();
                 modal.classList.remove('show');
+                showToast(`已将 ${ids.length} 张图片移动到「${targetCategory}」`, 'success');
             };
         }
 
@@ -1131,6 +1491,16 @@
             updateCategoryTabs();
             renderImages();
             updateSelectedUI();
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
         }
 
         function triggerFileInput() {
@@ -1199,9 +1569,59 @@
                         saveData();
                         updateCategoryTabs();
                         renderImages();
+                        showToast(`成功上传 ${total} 张图片`, 'success');
                     }, 300);
                 }
             }
+        }
+
+        function selectAllFiltered() {
+            const filteredImages = applyFilters();
+            if (filteredImages.length === 0) {
+                showToast('没有可选择的图片', 'warning');
+                return;
+            }
+            
+            filteredImages.forEach(img => selectedImages.add(img.id));
+            updateSelectedUI();
+            renderImages();
+            showToast(`已选择 ${filteredImages.length} 张图片`, 'success');
+        }
+
+        function clearFilters() {
+            filterKeyword = '';
+            filterCategory = 'all';
+            sortBy = 'newest';
+            
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-category').value = 'all';
+            document.getElementById('sort-select').value = 'newest';
+            
+            saveSettings();
+            renderImages();
+            showToast('筛选条件已清除', 'info');
+        }
+
+        function exportFilteredList() {
+            const filteredImages = applyFilters();
+            if (filteredImages.length === 0) {
+                showToast('没有可导出的图片', 'warning');
+                return;
+            }
+
+            const list = filteredImages.map((img, index) => {
+                const date = new Date(img.uploadedAt);
+                return `${index + 1}. ${img.name} | ${img.category || '未分类'} | ${date.toLocaleString('zh-CN')}`;
+            }).join('\n');
+
+            const blob = new Blob([list], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `图片清单_${Date.now()}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`已导出 ${filteredImages.length} 条记录`, 'success');
         }
 
         function initEventListeners() {
@@ -1226,10 +1646,18 @@
             });
 
             document.getElementById('btn-delete-selected').addEventListener('click', () => {
+                if (selectedImages.size === 0) {
+                    showToast('请先选择要删除的图片', 'warning');
+                    return;
+                }
                 openDeleteModal([...selectedImages]);
             });
 
             document.getElementById('btn-delete-selected-confirm').addEventListener('click', () => {
+                if (selectedImages.size === 0) {
+                    showToast('请先选择要删除的图片', 'warning');
+                    return;
+                }
                 openDeleteModal([...selectedImages]);
             });
 
@@ -1249,6 +1677,7 @@
                     renderImages();
                     updateSelectedUI();
                     modal.classList.remove('show');
+                    showToast('已清空全部图片', 'success');
                 };
             });
 
@@ -1257,6 +1686,10 @@
             });
 
             document.getElementById('btn-move-selected').addEventListener('click', () => {
+                if (selectedImages.size === 0) {
+                    showToast('请先选择要移动的图片', 'warning');
+                    return;
+                }
                 openMoveModal([...selectedImages]);
             });
 
@@ -1272,7 +1705,30 @@
                 a.download = `image_manager_backup_${Date.now()}.json`;
                 a.click();
                 URL.revokeObjectURL(url);
+                showToast('数据导出成功', 'success');
             });
+
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                filterKeyword = e.target.value;
+                saveSettings();
+                renderImages();
+            });
+
+            document.getElementById('filter-category').addEventListener('change', (e) => {
+                filterCategory = e.target.value;
+                saveSettings();
+                renderImages();
+            });
+
+            document.getElementById('sort-select').addEventListener('change', (e) => {
+                sortBy = e.target.value;
+                saveSettings();
+                renderImages();
+            });
+
+            document.getElementById('btn-select-all').addEventListener('click', selectAllFiltered);
+            document.getElementById('btn-clear-filter').addEventListener('click', clearFilters);
+            document.getElementById('btn-export-filtered').addEventListener('click', exportFilteredList);
 
             document.getElementById('cancel-delete').addEventListener('click', () => {
                 document.getElementById('modal-confirm-delete').classList.remove('show');
@@ -1280,6 +1736,14 @@
 
             document.getElementById('close-delete-modal').addEventListener('click', () => {
                 document.getElementById('modal-confirm-delete').classList.remove('show');
+            });
+
+            document.getElementById('cancel-delete-category').addEventListener('click', () => {
+                document.getElementById('modal-delete-category').classList.remove('show');
+            });
+
+            document.getElementById('close-delete-category-modal').addEventListener('click', () => {
+                document.getElementById('modal-delete-category').classList.remove('show');
             });
 
             document.getElementById('cancel-rename').addEventListener('click', () => {
@@ -1319,6 +1783,7 @@
                 input.value = '';
                 error.parentElement.classList.remove('error');
                 document.getElementById('modal-add-category').classList.remove('show');
+                showToast(`已添加分类「${name}」`, 'success');
             });
 
             document.getElementById('cancel-move').addEventListener('click', () => {
@@ -1357,14 +1822,22 @@
                         modal.classList.remove('show');
                     });
                 }
-                if ((e.key === 'Delete' || e.key === 'Backspace') && selectedImages.size > 0) {
+                if ((e.key === 'Delete' || e.key === 'Backspace') && selectedImages.size > 0 && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
                     openDeleteModal([...selectedImages]);
+                }
+                if (e.ctrlKey && e.key === 'a') {
+                    e.preventDefault();
+                    selectAllFiltered();
                 }
             });
         }
 
         function init() {
+            loadSettings();
             loadData();
+            document.getElementById('search-input').value = filterKeyword;
+            document.getElementById('filter-category').value = filterCategory;
+            document.getElementById('sort-select').value = sortBy;
             updateCategoryTabs();
             renderImages();
             initEventListeners();
